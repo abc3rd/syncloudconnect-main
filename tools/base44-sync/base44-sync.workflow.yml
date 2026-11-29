@@ -1,0 +1,37 @@
+name: base44-sync
+
+on:
+  schedule:
+    # Daily at 06:00 UTC — edit this cron line to change frequency.
+    - cron: "0 6 * * *"
+  workflow_dispatch: {}  # manual run button in the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run Base44 workspace sync
+        env:
+          BASE44_PAT: ${{ secrets.BASE44_PAT }}
+        run: python3 tools/base44-sync/base44_sync.py apps
+
+      - name: Commit updated catalog
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add base44_export/
+          if git diff --cached --quiet; then
+            echo "No changes in workspace catalog."
+          else
+            git commit -m "base44-sync: workspace catalog $(date -u +%Y-%m-%d)"
+            git push
+          fi
