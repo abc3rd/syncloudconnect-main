@@ -1,0 +1,1 @@
+{"description":"Single-key SMS send bridge in front of the Twilio Messages API.","engines":{"node":">=18"},"main":"server.js","name":"twilio-bridge","private":true,"scripts":{"start":"node server.js"},"version":"1.0.0"}
